@@ -3,222 +3,420 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>NETSPEAK STREAM | 1080p 60fps</title>
+    <title>NETSPEAK | MULTI-STREAM LOBBY</title>
     <script src="https://unpkg.com/peerjs@1.4.7/dist/peerjs.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
     <style>
+        :root {
+            --primary: #6C63FF;
+            --accent: #00E5FF;
+            --danger: #FF2E63;
+            --glass: rgba(20, 20, 35, 0.7);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --text: #ffffff;
+        }
+
         body {
-            background-color: #050505;
-            color: #00ff00;
-            font-family: 'Courier New', Courier, monospace;
+            background: linear-gradient(-45deg, #050505, #1a1a2e, #16213e, #000000);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            color: var(--text);
+            font-family: 'Poppins', sans-serif;
             margin: 0;
+            height: 100vh;
             display: flex;
             flex-direction: column;
-            align-items: center;
-            height: 100vh;
             overflow: hidden;
         }
-        
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* HEADER */
         #header {
-            width: 100%;
-            background: #111;
-            padding: 15px;
-            border-bottom: 2px solid #00ff00;
+            padding: 15px 30px;
+            background: rgba(0,0,0,0.3);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--glass-border);
             display: flex;
             justify-content: space-between;
             align-items: center;
-            box-shadow: 0 0 15px #00ff0033;
+            z-index: 100;
         }
 
-        h1 { margin: 0; font-size: 20px; letter-spacing: 2px; }
+        .logo { font-weight: 700; letter-spacing: 2px; background: -webkit-linear-gradient(left, var(--primary), var(--accent)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
 
-        #controls {
-            display: flex;
-            gap: 10px;
-            padding: 20px;
-        }
-
-        input {
-            background: #222;
-            border: 1px solid #444;
-            color: white;
-            padding: 10px;
-            font-family: inherit;
-            width: 200px;
-        }
-
+        /* BUTTONS */
         button {
-            background: #004400;
-            color: #00ff00;
-            border: 1px solid #00ff00;
-            padding: 10px 20px;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            border: none;
+            color: white;
+            padding: 8px 20px;
+            border-radius: 50px;
+            font-weight: 600;
             cursor: pointer;
-            font-weight: bold;
+            font-family: 'Poppins', sans-serif;
             transition: 0.2s;
+            display: flex;
+            align-items: center; gap: 5px;
         }
+        button:hover { transform: scale(1.05); box-shadow: 0 0 15px var(--primary); }
+        
+        button.secondary { background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); }
+        button.danger { background: var(--danger); }
+        button.watch-btn { background: #00E5FF; color: black; font-size: 12px; padding: 5px 15px; }
 
-        button:hover { background: #00ff00; color: black; box-shadow: 0 0 10px #00ff00; }
-        button.red { border-color: red; color: red; background: #330000; }
-        button.red:hover { background: red; color: white; box-shadow: 0 0 10px red; }
-
-        #video-container {
+        /* LAYOUT */
+        #main-container {
             flex-grow: 1;
-            width: 100%;
             display: flex;
             justify-content: center;
             align-items: center;
-            background: #000;
             position: relative;
+            padding: 20px;
         }
 
-        video {
-            max-width: 100%;
-            max-height: 100%;
-            border: 1px solid #333;
+        /* VISTAS */
+        .view-panel {
+            width: 100%;
+            max-width: 900px;
+            height: 80vh;
+            background: var(--glass);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            border: 1px solid var(--glass-border);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+            transition: 0.3s;
         }
 
-        #status {
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            font-size: 24px;
-            color: #555;
-            pointer-events: none;
+        .hidden { display: none !important; }
+
+        /* LOBBY LIST */
+        .lobby-header {
+            padding: 20px;
+            border-bottom: 1px solid var(--glass-border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
         }
+
+        #user-list {
+            flex-grow: 1;
+            overflow-y: auto;
+            padding: 20px;
+        }
+
+        .user-card {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.05);
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: 0.2s;
+        }
+        .user-card:hover { background: rgba(255,255,255,0.08); }
+
+        .user-info { display: flex; align-items: center; gap: 10px; }
+        .avatar { width: 35px; height: 35px; background: linear-gradient(45deg, #333, #555); border-radius: 50%; display:flex; justify-content:center; align-items:center; font-size:12px; font-weight:bold;}
+        .status-dot { width: 8px; height: 8px; background: #555; border-radius: 50%; }
+        .streaming .status-dot { background: #00ff00; box-shadow: 0 0 5px #00ff00; }
+        .is-me .avatar { border: 2px solid var(--accent); }
+
+        /* VIDEO PLAYER */
+        #video-wrapper { position: relative; width: 100%; height: 100%; background: black; }
+        video { width: 100%; height: 100%; object-fit: contain; }
+        #back-btn { position: absolute; top: 20px; left: 20px; z-index: 10; }
+
     </style>
 </head>
 <body>
 
     <div id="header">
-        <h1>NETSPEAK VISUAL_LINK</h1>
-        <div id="my-id-display">Conectando...</div>
-    </div>
-
-    <div id="controls">
-        <div id="host-panel">
-            <button onclick="startScreenShare()">📡 TRANSMITIR PANTALLA (HOST)</button>
-        </div>
-
-        <div id="viewer-panel" style="display:none;">
-            <input type="text" id="host-id-input" placeholder="ID del Host (Pégalo aquí)">
-            <button onclick="joinStream()">📺 VER TRANSMISIÓN</button>
+        <div class="logo">NETSPEAK LOBBY</div>
+        <div style="display:flex; gap:10px; align-items:center;">
+            <span id="my-name-display" style="font-size:12px; color:#aaa;">Conectando...</span>
+            <button class="secondary" id="copy-btn" onclick="copyLink()">📋 LINK SALA</button>
         </div>
     </div>
 
-    <div id="video-container">
-        <div id="status">Esperando señal...</div>
-        <video id="remote-video" autoplay playsinline controls></video>
+    <div id="main-container">
+        
+        <div id="lobby-view" class="view-panel">
+            <div class="lobby-header">
+                <h2 style="margin:0; font-size:18px;">Usuarios en Sala</h2>
+                <button id="btn-share" onclick="toggleShare()">📡 COMPARTIR PANTALLA</button>
+            </div>
+            <div id="user-list">
+                <div style="text-align:center; padding:50px; color:#555;">Esperando conexión...</div>
+            </div>
+        </div>
+
+        <div id="video-view" class="view-panel hidden" style="background:black;">
+            <div id="video-wrapper">
+                <button id="back-btn" class="secondary" onclick="stopWatching()">⬅ VOLVER AL LOBBY</button>
+                <div id="status-overlay" style="position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); pointer-events:none;">Cargando stream...</div>
+                <video id="remote-video" autoplay playsinline controls></video>
+            </div>
+        </div>
+
     </div>
 
     <script>
-        // Inicializar PeerJS (Usa servidor cloud gratuito)
-        const peer = new Peer(null, {
-            debug: 2
-        });
-
+        // --- CONFIGURACIÓN E IDENTIDAD ---
+        const peer = new Peer(null, { debug: 1 });
+        const myName = "Usuario " + Math.floor(Math.random() * 1000);
         let myPeerId = null;
-        let currentCall = null;
-
-        // Detectar si venimos con un ID en la URL (Modo Viewer automático)
+        let myStream = null;
+        let isStreaming = false;
+        
+        // --- LÓGICA DE SALA (HUB) ---
+        // Si hay ?room=ID, nos conectamos a ese ID (El Hub).
+        // Si no hay, nosotros somos el Hub.
         const urlParams = new URLSearchParams(window.location.search);
-        const roomID = urlParams.get('room');
+        let hubId = urlParams.get('room');
+        let isHub = !hubId;
+        
+        // Estado Global (Solo útil si somos Hub)
+        let connectedUsers = {}; // Map: peerId -> {name, isStreaming}
+        let hubConnection = null; // Conexión de datos con el Hub
 
+        // --- ELEMENTOS UI ---
+        const lobbyView = document.getElementById('lobby-view');
+        const videoView = document.getElementById('video-view');
+        const userListEl = document.getElementById('user-list');
+        const btnShare = document.getElementById('btn-share');
+        const remoteVideo = document.getElementById('remote-video');
+
+        document.getElementById('my-name-display').innerText = myName;
+
+        // 1. INICIALIZACIÓN
         peer.on('open', (id) => {
             myPeerId = id;
-            document.getElementById('my-id-display').innerText = "MI ID: " + id;
-            console.log('Mi ID es: ' + id);
+            console.log("Mi ID:", id);
 
-            // Si hay ?room=ALGO en la URL, nos unimos automáticamente
-            if (roomID) {
-                document.getElementById('host-panel').style.display = 'none';
-                document.getElementById('viewer-panel').style.display = 'flex';
-                document.getElementById('host-id-input').value = roomID;
-                joinStream(); // Auto-join
+            if (isHub) {
+                // SOY EL CREADOR (HUB)
+                hubId = id;
+                connectedUsers[id] = { name: myName + " (HOST)", isStreaming: false };
+                updateURL(id);
+                renderUserList(); // Render inicial
             } else {
-                // Si no hay room, asumimos que somos el HOST potencial
-                // Actualizar URL para compartir
-                window.history.replaceState(null, null, "?room=" + id);
-                document.getElementById('my-id-display').innerText = "TU SALA: " + window.location.href;
+                // SOY CLIENTE -> CONECTAR AL HUB
+                connectToHub();
             }
         });
 
-        // --- LÓGICA DEL HOST (Transmitir) ---
-        async function startScreenShare() {
-            try {
-                // Solicitar pantalla a 1080p 60fps con AUDIO
-                const stream = await navigator.mediaDevices.getDisplayMedia({
-                    video: {
-                        cursor: "always",
-                        frameRate: 60,
-                        width: { ideal: 1920 },
-                        height: { ideal: 1080 }
-                    },
-                    audio: {
-                        echoCancellation: false,
-                        noiseSuppression: false,
-                        sampleRate: 48000
-                    }
+        function updateURL(id) {
+            const newUrl = window.location.pathname + "?room=" + id;
+            window.history.pushState({path: newUrl}, '', newUrl);
+        }
+
+        function copyLink() {
+            navigator.clipboard.writeText(window.location.href);
+            alert("Link copiado al portapapeles");
+        }
+
+        // 2. CONEXIÓN DE DATOS (Chat/Estado)
+        function connectToHub() {
+            const conn = peer.connect(hubId, { metadata: { name: myName } });
+            
+            conn.on('open', () => {
+                hubConnection = conn;
+                // Enviar saludo
+                conn.send({ type: 'JOIN', name: myName });
+            });
+
+            conn.on('data', (data) => {
+                if (data.type === 'UPDATE_LIST') {
+                    // El Hub nos manda la lista actualizada
+                    connectedUsers = data.users;
+                    renderUserList();
+                }
+            });
+        }
+
+        // SOLO HUB: Manejar conexiones entrantes
+        peer.on('connection', (conn) => {
+            conn.on('open', () => {
+                // Alguien entró
+                conn.on('data', (data) => {
+                    handleHubData(conn.peer, data, conn);
                 });
-
-                const video = document.getElementById('remote-video');
-                video.srcObject = stream;
-                video.muted = true; // Mutear localmente para no escuchar eco
-                document.getElementById('status').innerText = "TRANSMITIENDO...";
-
-                // Escuchar conexiones entrantes
-                peer.on('call', (call) => {
-                    console.log("Alguien se ha conectado para ver");
-                    call.answer(stream); // Responder con nuestro stream
+                // Si se desconecta (básico)
+                conn.on('close', () => {
+                    delete connectedUsers[conn.peer];
+                    broadcastList();
                 });
+            });
+        });
 
-                // Si paramos de compartir desde el navegador
-                stream.getVideoTracks()[0].onended = () => {
-                    document.getElementById('status').innerText = "Transmisión finalizada";
-                };
+        function handleHubData(peerId, data, connRef) {
+            if (!isHub) return;
 
-            } catch (err) {
-                console.error("Error al compartir pantalla:", err);
-                alert("Debes dar permiso y seleccionar 'Compartir audio del sistema'");
+            if (data.type === 'JOIN') {
+                connectedUsers[peerId] = { name: data.name, isStreaming: false, conn: connRef };
+            } else if (data.type === 'STREAM_STATUS') {
+                if (connectedUsers[peerId]) {
+                    connectedUsers[peerId].isStreaming = data.isStreaming;
+                }
+            }
+            broadcastList();
+        }
+
+        function broadcastList() {
+            // Limpiar objetos conn antes de enviar (no son serializables)
+            const cleanList = {};
+            for (const [pid, info] of Object.entries(connectedUsers)) {
+                cleanList[pid] = { name: info.name, isStreaming: info.isStreaming };
+            }
+            
+            // Enviar a mí mismo (render)
+            renderUserList();
+
+            // Enviar a todos los conectados
+            for (const info of Object.values(connectedUsers)) {
+                if (info.conn && info.conn.open) {
+                    info.conn.send({ type: 'UPDATE_LIST', users: cleanList });
+                }
             }
         }
 
-        // --- LÓGICA DEL VIEWER (Ver) ---
-        function joinStream() {
-            const hostId = document.getElementById('host-id-input').value;
-            if (!hostId) return alert("Falta el ID del Host");
+        // 3. RENDERIZADO DE UI
+        function renderUserList() {
+            userListEl.innerHTML = "";
+            
+            if (Object.keys(connectedUsers).length === 0) {
+                 userListEl.innerHTML = "<div style='text-align:center; padding:20px; color:gray;'>Cargando lista...</div>";
+                 return;
+            }
 
-            document.getElementById('status').innerText = "Conectando con Host...";
-            
-            // Hack para iniciar conexión: hacemos una llamada "dummy" para decirle al host que queremos ver
-            // En PeerJS básico, el que llama envía el stream. Aquí queremos RECIBIR.
-            // Así que esperamos a que el host nos llame O usamos conn de datos.
-            
-            // MEJOR METODO: Nos conectamos al ID del host, y esperamos su stream
-            const conn = peer.connect(hostId);
-            
-            conn.on('open', () => {
-                document.getElementById('status').innerText = "Conectado. Esperando video...";
-            });
+            Object.entries(connectedUsers).forEach(([pid, info]) => {
+                const isMe = pid === myPeerId;
+                const div = document.createElement('div');
+                div.className = `user-card ${isMe ? 'is-me' : ''} ${info.isStreaming ? 'streaming' : ''}`;
+                
+                let actionButton = "";
+                if (info.isStreaming && !isMe) {
+                    actionButton = `<button class="watch-btn" onclick="watchStream('${pid}')">📺 VER STREAM</button>`;
+                } else if (info.isStreaming && isMe) {
+                    actionButton = `<span style="color:#00E5FF; font-size:12px;">TRANSMITIENDO...</span>`;
+                }
 
-            // En este script simplificado, asumimos que el usuario comparte el link
-            // Y el viewer entra.
-            // Para WebRTC unidireccional simple con PeerJS:
-            // El Viewer llama al Host, el Host responde con el Stream.
-            
-            const call = peer.call(hostId, new MediaStream()); // Llamada vacía para iniciar handshake
-            
-            call.on('stream', (remoteStream) => {
-                document.getElementById('status').style.display = 'none';
-                const video = document.getElementById('remote-video');
-                video.srcObject = remoteStream;
-                video.play();
-            });
-
-            call.on('error', (err) => {
-                console.error(err);
-                document.getElementById('status').innerText = "Error de conexión";
+                div.innerHTML = `
+                    <div class="user-info">
+                        <div class="avatar">${info.name.substring(0,1)}</div>
+                        <div>
+                            <div style="font-weight:bold; font-size:14px;">${info.name}</div>
+                            <div style="font-size:10px; color:#aaa; display:flex; align-items:center; gap:5px;">
+                                <div class="status-dot"></div> ${info.isStreaming ? 'En Vivo' : 'En línea'}
+                            </div>
+                        </div>
+                    </div>
+                    ${actionButton}
+                `;
+                userListEl.appendChild(div);
             });
         }
+
+        // 4. LÓGICA DE STREAMING (Compartir)
+        async function toggleShare() {
+            if (isStreaming) {
+                // Detener
+                if (myStream) myStream.getTracks().forEach(t => t.stop());
+                myStream = null;
+                isStreaming = false;
+                btnShare.innerText = "📡 COMPARTIR PANTALLA";
+                btnShare.classList.remove('danger');
+                updateMyStatus(false);
+            } else {
+                // Iniciar
+                try {
+                    const stream = await navigator.mediaDevices.getDisplayMedia({
+                        video: { frameRate: 60, width: { ideal: 1920 } },
+                        audio: { echoCancellation: false, noiseSuppression: false }
+                    });
+                    
+                    myStream = stream;
+                    isStreaming = true;
+                    btnShare.innerText = "⏹ DETENER TRANSMISIÓN";
+                    btnShare.classList.add('danger');
+                    
+                    // Detectar si el usuario para desde el navegador
+                    stream.getVideoTracks()[0].onended = () => toggleShare();
+
+                    // Avisar al Hub (o a mí mismo si soy Hub)
+                    updateMyStatus(true);
+
+                } catch (err) {
+                    console.error(err);
+                    alert("Se requiere permiso de pantalla para transmitir.");
+                }
+            }
+        }
+
+        function updateMyStatus(status) {
+            if (isHub) {
+                connectedUsers[myPeerId].isStreaming = status;
+                broadcastList();
+            } else {
+                hubConnection.send({ type: 'STREAM_STATUS', isStreaming: status });
+            }
+        }
+
+        // Responder llamadas (Cuando alguien quiere verme)
+        peer.on('call', (call) => {
+            if (myStream) {
+                call.answer(myStream);
+            } else {
+                call.close();
+            }
+        });
+
+        // 5. LÓGICA DE VISUALIZACIÓN (Ver)
+        let currentCall = null;
+
+        function watchStream(targetId) {
+            if (currentCall) currentCall.close();
+
+            lobbyView.classList.add('hidden');
+            videoView.classList.remove('hidden');
+            document.getElementById('status-overlay').style.display = 'block';
+
+            // Llamar al peer
+            const call = peer.call(targetId, new MediaStream()); // Fake stream to init
+            currentCall = call;
+
+            call.on('stream', (remoteStream) => {
+                document.getElementById('status-overlay').style.display = 'none';
+                remoteVideo.srcObject = remoteStream;
+            });
+
+            call.on('error', () => {
+                alert("Error conectando con el stream.");
+                stopWatching();
+            });
+            
+            call.on('close', () => stopWatching());
+        }
+
+        function stopWatching() {
+            if (currentCall) currentCall.close();
+            currentCall = null;
+            remoteVideo.srcObject = null;
+            
+            videoView.classList.add('hidden');
+            lobbyView.classList.remove('hidden');
+        }
+
     </script>
 </body>
 </html>
