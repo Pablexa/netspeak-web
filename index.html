@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NETSPEAK STREAM | 1080p 60fps</title>
+    <script src="https://unpkg.com/peerjs@1.4.7/dist/peerjs.min.js"></script>
+    <style>
+        body {
+            background-color: #050505;
+            color: #00ff00;
+            font-family: 'Courier New', Courier, monospace;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden;
+        }
+        
+        #header {
+            width: 100%;
+            background: #111;
+            padding: 15px;
+            border-bottom: 2px solid #00ff00;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 0 15px #00ff0033;
+        }
+
+        h1 { margin: 0; font-size: 20px; letter-spacing: 2px; }
+
+        #controls {
+            display: flex;
+            gap: 10px;
+            padding: 20px;
+        }
+
+        input {
+            background: #222;
+            border: 1px solid #444;
+            color: white;
+            padding: 10px;
+            font-family: inherit;
+            width: 200px;
+        }
+
+        button {
+            background: #004400;
+            color: #00ff00;
+            border: 1px solid #00ff00;
+            padding: 10px 20px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.2s;
+        }
+
+        button:hover { background: #00ff00; color: black; box-shadow: 0 0 10px #00ff00; }
+        button.red { border-color: red; color: red; background: #330000; }
+        button.red:hover { background: red; color: white; box-shadow: 0 0 10px red; }
+
+        #video-container {
+            flex-grow: 1;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #000;
+            position: relative;
+        }
+
+        video {
+            max-width: 100%;
+            max-height: 100%;
+            border: 1px solid #333;
+        }
+
+        #status {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 24px;
+            color: #555;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="header">
+        <h1>NETSPEAK VISUAL_LINK</h1>
+        <div id="my-id-display">Conectando...</div>
+    </div>
+
+    <div id="controls">
+        <div id="host-panel">
+            <button onclick="startScreenShare()">📡 TRANSMITIR PANTALLA (HOST)</button>
+        </div>
+
+        <div id="viewer-panel" style="display:none;">
+            <input type="text" id="host-id-input" placeholder="ID del Host (Pégalo aquí)">
+            <button onclick="joinStream()">📺 VER TRANSMISIÓN</button>
+        </div>
+    </div>
+
+    <div id="video-container">
+        <div id="status">Esperando señal...</div>
+        <video id="remote-video" autoplay playsinline controls></video>
+    </div>
+
+    <script>
+        // Inicializar PeerJS (Usa servidor cloud gratuito)
+        const peer = new Peer(null, {
+            debug: 2
+        });
+
+        let myPeerId = null;
+        let currentCall = null;
+
+        // Detectar si venimos con un ID en la URL (Modo Viewer automático)
+        const urlParams = new URLSearchParams(window.location.search);
+        const roomID = urlParams.get('room');
+
+        peer.on('open', (id) => {
+            myPeerId = id;
+            document.getElementById('my-id-display').innerText = "MI ID: " + id;
+            console.log('Mi ID es: ' + id);
+
+            // Si hay ?room=ALGO en la URL, nos unimos automáticamente
+            if (roomID) {
+                document.getElementById('host-panel').style.display = 'none';
+                document.getElementById('viewer-panel').style.display = 'flex';
+                document.getElementById('host-id-input').value = roomID;
+                joinStream(); // Auto-join
+            } else {
+                // Si no hay room, asumimos que somos el HOST potencial
+                // Actualizar URL para compartir
+                window.history.replaceState(null, null, "?room=" + id);
+                document.getElementById('my-id-display').innerText = "TU SALA: " + window.location.href;
+            }
+        });
+
+        // --- LÓGICA DEL HOST (Transmitir) ---
+        async function startScreenShare() {
+            try {
+                // Solicitar pantalla a 1080p 60fps con AUDIO
+                const stream = await navigator.mediaDevices.getDisplayMedia({
+                    video: {
+                        cursor: "always",
+                        frameRate: 60,
+                        width: { ideal: 1920 },
+                        height: { ideal: 1080 }
+                    },
+                    audio: {
+                        echoCancellation: false,
+                        noiseSuppression: false,
+                        sampleRate: 48000
+                    }
+                });
+
+                const video = document.getElementById('remote-video');
+                video.srcObject = stream;
+                video.muted = true; // Mutear localmente para no escuchar eco
+                document.getElementById('status').innerText = "TRANSMITIENDO...";
+
+                // Escuchar conexiones entrantes
+                peer.on('call', (call) => {
+                    console.log("Alguien se ha conectado para ver");
+                    call.answer(stream); // Responder con nuestro stream
+                });
+
+                // Si paramos de compartir desde el navegador
+                stream.getVideoTracks()[0].onended = () => {
+                    document.getElementById('status').innerText = "Transmisión finalizada";
+                };
+
+            } catch (err) {
+                console.error("Error al compartir pantalla:", err);
+                alert("Debes dar permiso y seleccionar 'Compartir audio del sistema'");
+            }
+        }
+
+        // --- LÓGICA DEL VIEWER (Ver) ---
+        function joinStream() {
+            const hostId = document.getElementById('host-id-input').value;
+            if (!hostId) return alert("Falta el ID del Host");
+
+            document.getElementById('status').innerText = "Conectando con Host...";
+            
+            // Hack para iniciar conexión: hacemos una llamada "dummy" para decirle al host que queremos ver
+            // En PeerJS básico, el que llama envía el stream. Aquí queremos RECIBIR.
+            // Así que esperamos a que el host nos llame O usamos conn de datos.
+            
+            // MEJOR METODO: Nos conectamos al ID del host, y esperamos su stream
+            const conn = peer.connect(hostId);
+            
+            conn.on('open', () => {
+                document.getElementById('status').innerText = "Conectado. Esperando video...";
+            });
+
+            // En este script simplificado, asumimos que el usuario comparte el link
+            // Y el viewer entra.
+            // Para WebRTC unidireccional simple con PeerJS:
+            // El Viewer llama al Host, el Host responde con el Stream.
+            
+            const call = peer.call(hostId, new MediaStream()); // Llamada vacía para iniciar handshake
+            
+            call.on('stream', (remoteStream) => {
+                document.getElementById('status').style.display = 'none';
+                const video = document.getElementById('remote-video');
+                video.srcObject = remoteStream;
+                video.play();
+            });
+
+            call.on('error', (err) => {
+                console.error(err);
+                document.getElementById('status').innerText = "Error de conexión";
+            });
+        }
+    </script>
+</body>
+</html>
