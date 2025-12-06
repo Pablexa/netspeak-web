@@ -11,13 +11,13 @@
             --primary: #6C63FF;
             --accent: #00E5FF;
             --danger: #FF2E63;
-            --glass: rgba(20, 20, 35, 0.7);
+            --glass: rgba(20, 20, 35, 0.85); /* Un poco más oscuro para legibilidad */
             --glass-border: rgba(255, 255, 255, 0.1);
             --text: #ffffff;
         }
 
         body {
-            background: linear-gradient(-45deg, #050505, #1a1a2e, #16213e, #000000);
+            background: linear-gradient(-45deg, #050505, #1a1a2e, #0f0c29, #000000);
             background-size: 400% 400%;
             animation: gradientBG 15s ease infinite;
             color: var(--text);
@@ -35,9 +35,10 @@
             100% { background-position: 0% 50%; }
         }
 
+        /* HEADER */
         #header {
             padding: 15px 30px;
-            background: rgba(0,0,0,0.3);
+            background: rgba(0,0,0,0.5);
             backdrop-filter: blur(10px);
             border-bottom: 1px solid var(--glass-border);
             display: flex;
@@ -46,27 +47,51 @@
             z-index: 100;
         }
 
-        .logo { font-weight: 700; letter-spacing: 2px; background: -webkit-linear-gradient(left, var(--primary), var(--accent)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .logo { 
+            font-weight: 700; 
+            letter-spacing: 2px; 
+            background: -webkit-linear-gradient(left, var(--primary), var(--accent)); 
+            -webkit-background-clip: text; 
+            -webkit-text-fill-color: transparent; 
+        }
 
+        /* BOTONES */
         button {
             background: linear-gradient(135deg, var(--primary), var(--accent));
             border: none;
             color: white;
-            padding: 8px 20px;
+            padding: 10px 25px;
             border-radius: 50px;
             font-weight: 600;
             cursor: pointer;
             font-family: 'Poppins', sans-serif;
             transition: 0.2s;
             display: flex;
-            align-items: center; gap: 5px;
+            align-items: center; gap: 8px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
         }
-        button:hover { transform: scale(1.05); box-shadow: 0 0 15px var(--primary); }
+        button:hover { transform: scale(1.05); box-shadow: 0 0 20px var(--primary); }
         
-        button.secondary { background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); }
-        button.danger { background: var(--danger); }
-        button.watch-btn { background: #00E5FF; color: black; font-size: 12px; padding: 5px 15px; }
+        button.secondary { background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); box-shadow: none; }
+        button.danger { background: var(--danger); box-shadow: 0 4px 15px rgba(255, 46, 99, 0.4); }
+        
+        /* BOTÓN DE VER TRANSMISIÓN (El importante) */
+        button.watch-btn { 
+            background: #00E5FF; 
+            color: black; 
+            font-size: 13px; 
+            padding: 6px 15px; 
+            box-shadow: 0 0 10px rgba(0, 229, 255, 0.5);
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(0, 229, 255, 0.7); }
+            70% { box-shadow: 0 0 0 10px rgba(0, 229, 255, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(0, 229, 255, 0); }
+        }
 
+        /* LAYOUT PRINCIPAL */
         #main-container {
             flex-grow: 1;
             display: flex;
@@ -76,10 +101,11 @@
             padding: 20px;
         }
 
+        /* PANELES DE VISTA */
         .view-panel {
             width: 100%;
-            max-width: 900px;
-            height: 80vh;
+            max-width: 1000px;
+            height: 85vh;
             background: var(--glass);
             backdrop-filter: blur(20px);
             border-radius: 20px;
@@ -87,18 +113,20 @@
             display: flex;
             flex-direction: column;
             overflow: hidden;
-            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
-            transition: 0.3s;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+            transition: opacity 0.3s ease;
         }
 
         .hidden { display: none !important; }
 
+        /* LISTA DE USUARIOS (LOBBY) */
         .lobby-header {
-            padding: 20px;
+            padding: 25px;
             border-bottom: 1px solid var(--glass-border);
             display: flex;
             justify-content: space-between;
             align-items: center;
+            background: rgba(0,0,0,0.2);
         }
 
         #user-list {
@@ -107,37 +135,52 @@
             padding: 20px;
         }
 
+        /* TARJETA DE USUARIO INDIVIDUAL */
         .user-card {
             background: rgba(255,255,255,0.03);
             border: 1px solid rgba(255,255,255,0.05);
-            padding: 15px;
-            border-radius: 12px;
-            margin-bottom: 10px;
+            padding: 15px 20px;
+            border-radius: 15px;
+            margin-bottom: 12px;
             display: flex;
             justify-content: space-between;
             align-items: center;
             transition: 0.2s;
         }
-        .user-card:hover { background: rgba(255,255,255,0.08); }
+        .user-card:hover { background: rgba(255,255,255,0.08); transform: translateX(5px); }
 
-        .user-info { display: flex; align-items: center; gap: 10px; }
-        .avatar { width: 35px; height: 35px; background: linear-gradient(45deg, #333, #555); border-radius: 50%; display:flex; justify-content:center; align-items:center; font-size:12px; font-weight:bold;}
-        .status-dot { width: 8px; height: 8px; background: #555; border-radius: 50%; }
+        .user-info { display: flex; align-items: center; gap: 15px; }
+        
+        .avatar { 
+            width: 40px; height: 40px; 
+            background: linear-gradient(135deg, #444, #222); 
+            border-radius: 50%; 
+            display:flex; justify-content:center; align-items:center; 
+            font-size:16px; font-weight:bold; color: #fff;
+            border: 2px solid transparent;
+        }
+        
+        .is-me .avatar { border-color: var(--primary); }
+        .streaming .avatar { border-color: #00E5FF; box-shadow: 0 0 10px #00E5FF; }
+
+        .status-dot { width: 8px; height: 8px; background: #666; border-radius: 50%; display: inline-block; margin-right: 5px; }
         .streaming .status-dot { background: #00ff00; box-shadow: 0 0 5px #00ff00; }
-        .is-me .avatar { border: 2px solid var(--accent); }
 
-        #video-wrapper { position: relative; width: 100%; height: 100%; background: black; }
-        video { width: 100%; height: 100%; object-fit: contain; }
-        #back-btn { position: absolute; top: 20px; left: 20px; z-index: 10; }
-
+        /* REPRODUCTOR DE VIDEO */
+        #video-wrapper { position: relative; width: 100%; height: 100%; background: black; display: flex; flex-direction: column; }
+        video { flex-grow: 1; width: 100%; height: 100%; object-fit: contain; }
+        
+        #video-controls {
+            position: absolute; top: 20px; left: 20px; z-index: 10;
+        }
     </style>
 </head>
 <body>
 
     <div id="header">
-        <div class="logo">MACALDISPEAK LOBBY</div>
+        <div class="logo">MACALDISPEAK WEB</div>
         <div style="display:flex; gap:10px; align-items:center;">
-            <span id="my-name-display" style="font-size:12px; color:#aaa;">Conectando...</span>
+            <div id="my-name-display" style="font-size:14px; font-weight:500; color:#ddd; padding-right:15px; border-right:1px solid #555;">Cargando...</div>
             <button class="secondary" id="copy-btn" onclick="copyLink()">📋 LINK SALA</button>
         </div>
     </div>
@@ -146,18 +189,30 @@
         
         <div id="lobby-view" class="view-panel">
             <div class="lobby-header">
-                <h2 style="margin:0; font-size:18px;">Usuarios en Sala</h2>
+                <div>
+                    <h2 style="margin:0; font-size:20px;">Sala Principal</h2>
+                    <span style="font-size:12px; color:#aaa;">Selecciona un usuario para ver su pantalla</span>
+                </div>
                 <button id="btn-share" onclick="toggleShare()">📡 COMPARTIR PANTALLA</button>
             </div>
+            
             <div id="user-list">
-                <div style="text-align:center; padding:50px; color:#555;">Esperando conexión...</div>
+                <div style="text-align:center; padding:50px; color:#666;">
+                    Esperando conexión con el servidor...
+                </div>
             </div>
         </div>
 
         <div id="video-view" class="view-panel hidden" style="background:black;">
             <div id="video-wrapper">
-                <button id="back-btn" class="secondary" onclick="stopWatching()">⬅ VOLVER AL LOBBY</button>
-                <div id="status-overlay" style="position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); pointer-events:none;">Cargando stream...</div>
+                <div id="video-controls">
+                    <button class="secondary" onclick="stopWatching()">⬅ VOLVER AL LOBBY</button>
+                </div>
+                
+                <div id="status-overlay" style="position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); color:white; pointer-events:none; font-size:18px;">
+                    Estableciendo conexión P2P...
+                </div>
+                
                 <video id="remote-video" autoplay playsinline controls></video>
             </div>
         </div>
@@ -165,19 +220,24 @@
     </div>
 
     <script>
+        // --- CONFIGURACIÓN ---
         const peer = new Peer(null, { debug: 1 });
-        const myName = "Usuario " + Math.floor(Math.random() * 1000);
+        const myName = "Usuario " + Math.floor(Math.random() * 900 + 100);
+        
         let myPeerId = null;
         let myStream = null;
         let isStreaming = false;
         
+        // Detectar si soy HUB (Host de la sala web) o CLIENTE
         const urlParams = new URLSearchParams(window.location.search);
         let hubId = urlParams.get('room');
-        let isHub = !hubId;
+        let isHub = !hubId; // Si no hay ?room=..., yo soy el Hub
         
-        let connectedUsers = {};
+        // Estado
+        let connectedUsers = {}; // Lista de usuarios
         let hubConnection = null;
 
+        // Elementos UI
         const lobbyView = document.getElementById('lobby-view');
         const videoView = document.getElementById('video-view');
         const userListEl = document.getElementById('user-list');
@@ -186,14 +246,19 @@
 
         document.getElementById('my-name-display').innerText = myName;
 
+        // 1. INICIO DE PEER
         peer.on('open', (id) => {
             myPeerId = id;
+            console.log("Mi ID:", id);
+
             if (isHub) {
+                // SOY EL DUEÑO DE LA SALA
                 hubId = id;
                 connectedUsers[id] = { name: myName + " (HOST)", isStreaming: false };
                 updateURL(id);
                 renderUserList();
             } else {
+                // SOY UN INVITADO
                 connectToHub();
             }
         });
@@ -205,23 +270,35 @@
 
         function copyLink() {
             navigator.clipboard.writeText(window.location.href);
-            alert("Link copiado al portapapeles");
+            const btn = document.getElementById('copy-btn');
+            btn.innerText = "COPIADO ✅";
+            setTimeout(() => btn.innerText = "📋 LINK SALA", 2000);
         }
 
+        // 2. CONEXIÓN AL HUB (Sincronización de lista)
         function connectToHub() {
             const conn = peer.connect(hubId, { metadata: { name: myName } });
+            
             conn.on('open', () => {
                 hubConnection = conn;
                 conn.send({ type: 'JOIN', name: myName });
+                document.getElementById('user-list').innerHTML = "<div style='text-align:center; padding:50px; color:#aaa;'>Conectado. Esperando lista de usuarios...</div>";
             });
+
             conn.on('data', (data) => {
                 if (data.type === 'UPDATE_LIST') {
                     connectedUsers = data.users;
                     renderUserList();
                 }
             });
+
+            conn.on('close', () => {
+                alert("El Host de la sala se ha desconectado.");
+                location.reload();
+            });
         }
 
+        // 3. LOGICA DEL HUB (Solo se ejecuta si isHub = true)
         peer.on('connection', (conn) => {
             conn.on('open', () => {
                 conn.on('data', (data) => {
@@ -236,6 +313,7 @@
 
         function handleHubData(peerId, data, connRef) {
             if (!isHub) return;
+
             if (data.type === 'JOIN') {
                 connectedUsers[peerId] = { name: data.name, isStreaming: false, conn: connRef };
             } else if (data.type === 'STREAM_STATUS') {
@@ -247,11 +325,15 @@
         }
 
         function broadcastList() {
+            // Preparar lista limpia para enviar (sin objetos de conexión)
             const cleanList = {};
             for (const [pid, info] of Object.entries(connectedUsers)) {
                 cleanList[pid] = { name: info.name, isStreaming: info.isStreaming };
             }
-            renderUserList();
+            
+            renderUserList(); // Actualizar mi propia UI
+
+            // Enviar a todos
             for (const info of Object.values(connectedUsers)) {
                 if (info.conn && info.conn.open) {
                     info.conn.send({ type: 'UPDATE_LIST', users: cleanList });
@@ -259,31 +341,36 @@
             }
         }
 
+        // 4. RENDERIZADO DE LA LISTA (Aquí está el botón mágico)
         function renderUserList() {
             userListEl.innerHTML = "";
+            
             if (Object.keys(connectedUsers).length === 0) {
-                 userListEl.innerHTML = "<div style='text-align:center; padding:20px; color:gray;'>Cargando lista...</div>";
+                 userListEl.innerHTML = "<div style='text-align:center; padding:20px; color:gray;'>Nadie conectado aún.</div>";
                  return;
             }
+
             Object.entries(connectedUsers).forEach(([pid, info]) => {
                 const isMe = pid === myPeerId;
                 const div = document.createElement('div');
                 div.className = `user-card ${isMe ? 'is-me' : ''} ${info.isStreaming ? 'streaming' : ''}`;
                 
+                // LÓGICA DEL BOTÓN
                 let actionButton = "";
                 if (info.isStreaming && !isMe) {
-                    actionButton = `<button class="watch-btn" onclick="watchStream('${pid}')">📺 VER STREAM</button>`;
+                    // BOTÓN PARA VER TRANSMISIÓN
+                    actionButton = `<button class="watch-btn" onclick="watchStream('${pid}')">👁 VER TRANSMISIÓN</button>`;
                 } else if (info.isStreaming && isMe) {
-                    actionButton = `<span style="color:#00E5FF; font-size:12px;">TRANSMITIENDO...</span>`;
+                    actionButton = `<span style="color:#00E5FF; font-size:12px; font-weight:bold;">TÚ (EN VIVO)</span>`;
                 }
 
                 div.innerHTML = `
                     <div class="user-info">
-                        <div class="avatar">${info.name.substring(0,1)}</div>
+                        <div class="avatar">${info.name.substring(0,1).toUpperCase()}</div>
                         <div>
-                            <div style="font-weight:bold; font-size:14px;">${info.name}</div>
-                            <div style="font-size:10px; color:#aaa; display:flex; align-items:center; gap:5px;">
-                                <div class="status-dot"></div> ${info.isStreaming ? 'En Vivo' : 'En línea'}
+                            <div style="font-weight:600; font-size:15px; color:white;">${info.name}</div>
+                            <div style="font-size:11px; color:#888; display:flex; align-items:center; margin-top:2px;">
+                                <div class="status-dot"></div> ${info.isStreaming ? '<span style="color:#00ff00;">Transmitiendo</span>' : 'En línea'}
                             </div>
                         </div>
                     </div>
@@ -293,8 +380,10 @@
             });
         }
 
+        // 5. COMPARTIR PANTALLA
         async function toggleShare() {
             if (isStreaming) {
+                // Detener
                 if (myStream) myStream.getTracks().forEach(t => t.stop());
                 myStream = null;
                 isStreaming = false;
@@ -302,19 +391,25 @@
                 btnShare.classList.remove('danger');
                 updateMyStatus(false);
             } else {
+                // Iniciar
                 try {
                     const stream = await navigator.mediaDevices.getDisplayMedia({
                         video: { frameRate: 60, width: { ideal: 1920 } },
-                        audio: { echoCancellation: false, noiseSuppression: false }
+                        audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false }
                     });
+                    
                     myStream = stream;
                     isStreaming = true;
                     btnShare.innerText = "⏹ DETENER TRANSMISIÓN";
                     btnShare.classList.add('danger');
+                    
+                    // Si el usuario cancela desde el navegador
                     stream.getVideoTracks()[0].onended = () => toggleShare();
+
                     updateMyStatus(true);
+
                 } catch (err) {
-                    alert("Se requiere permiso de pantalla para transmitir.");
+                    console.error(err);
                 }
             }
         }
@@ -328,6 +423,7 @@
             }
         }
 
+        // Responder automáticamente si alguien quiere verme
         peer.on('call', (call) => {
             if (myStream) {
                 call.answer(myStream);
@@ -336,23 +432,31 @@
             }
         });
 
+        // 6. VER TRANSMISIÓN
         let currentCall = null;
 
         function watchStream(targetId) {
             if (currentCall) currentCall.close();
+
+            // Cambiar vista
             lobbyView.classList.add('hidden');
             videoView.classList.remove('hidden');
             document.getElementById('status-overlay').style.display = 'block';
-            const call = peer.call(targetId, new MediaStream());
+
+            // Conectar al stream
+            const call = peer.call(targetId, new MediaStream()); // Dummy stream para iniciar handshake
             currentCall = call;
+
             call.on('stream', (remoteStream) => {
                 document.getElementById('status-overlay').style.display = 'none';
                 remoteVideo.srcObject = remoteStream;
             });
+
             call.on('error', () => {
-                alert("Error conectando con el stream.");
+                alert("No se pudo conectar al stream.");
                 stopWatching();
             });
+            
             call.on('close', () => stopWatching());
         }
 
@@ -360,9 +464,11 @@
             if (currentCall) currentCall.close();
             currentCall = null;
             remoteVideo.srcObject = null;
+            
             videoView.classList.add('hidden');
             lobbyView.classList.remove('hidden');
         }
+
     </script>
 </body>
 </html>
